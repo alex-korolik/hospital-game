@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body { font-family: sans-serif; background:#e8f4f8; margin:0; padding:16px; }
+  .card { background:white; border-radius:12px; padding:16px; margin-bottom:12px; }
+  .stat { display:flex; justify-content:space-between; margin:8px 0; font-size:18px; }
+  button { width:100%; padding:14px; margin:6px 0; border:none; border-radius:10px;
+           font-size:16px; background:#2196f3; color:white; }
+  h2 { margin:0 0 8px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>🏥 Больница</h2>
+    <div class="stat"><span>🛏 Койки</span><b id="beds">-</b></div>
+    <div class="stat"><span>🤒 Пациенты</span><b id="patients">-</b></div>
+    <div class="stat"><span>💊 Лекарства</span><b id="meds">-</b></div>
+    <div class="stat"><span>💰 Деньги</span><b id="money">-</b></div>
+  </div>
+  <button onclick="doAction('heal')">Лечить пациента (+10💰, -1💊)</button>
+  <button onclick="doAction('buy_meds')">Купить 10💊 (-20💰)</button>
+  <button onclick="doAction('expand')">+5 коек (-100💰)</button>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+const initData = tg.initData;
+
+async function api(path, body={}) {
+  const r = await fetch(path, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({initData, ...body})
+  });
+  return r.json();
+}
+
+function render(p) {
+  document.getElementById("beds").textContent = p.beds;
+  document.getElementById("patients").textContent = p.patients;
+  document.getElementById("meds").textContent = p.meds;
+  document.getElementById("money").textContent = p.money;
+}
+
+async function refresh() { render(await api("/api/state")); }
+async function doAction(a) { render(await api("/api/action", {action:a})); }
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
